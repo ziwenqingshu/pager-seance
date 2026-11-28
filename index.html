@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pager Séance 👻📟</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <header>
+    <h1>📟 Pager Séance</h1>
+    <p>Call the ghost operator. Your message will be paged.</p>
+  </header>
+
+  <main>
+    <!-- Station: Encode a message -->
+    <section id="station" aria-label="Call the Station">
+      <h2>Call the Station</h2>
+      <form id="station-form">
+        <label for="station-input">Your message</label>
+        <input
+          type="text"
+          id="station-input"
+          name="message"
+          autocomplete="off"
+          placeholder="e.g. I love you forever"
+          aria-describedby="station-error"
+        />
+        <button type="submit">Send Page</button>
+        <span id="station-error" role="alert" aria-live="polite"></span>
+      </form>
+    </section>
+
+    <!-- Pager Display -->
+    <section id="pager" aria-label="Pager Display">
+      <div id="pager-screen">
+        <div id="pager-code" aria-label="Numeric code"></div>
+        <div id="pager-text" aria-label="Message text"></div>
+      </div>
+      <div id="pager-arialive" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+      <button id="copy-link" aria-label="Copy share link">📋 Copy Link</button>
+      <span id="copy-live" aria-live="polite" aria-atomic="true"></span>
+    </section>
+
+    <!-- Decode Mode -->
+    <section id="decode-section" aria-label="Decode a Numeric Code">
+      <h2>Decode a Code</h2>
+      <form id="decode-form">
+        <label for="decode-input">Numeric code</label>
+        <input
+          type="text"
+          id="decode-input"
+          name="code"
+          autocomplete="off"
+          placeholder="e.g. 5201314"
+          inputmode="numeric"
+        />
+        <button type="submit">Decode</button>
+      </form>
+      <div id="decode-output" aria-live="polite" aria-atomic="true"></div>
+    </section>
+
+    <!-- Haunted Inbox -->
+    <section id="inbox-section" aria-label="Haunted Inbox">
+      <h2>Haunted Inbox</h2>
+      <p id="inbox-notice" hidden></p>
+      <ul id="inbox-list" aria-label="Received pages"></ul>
+      <button id="clear-inbox" aria-label="Clear all inbox messages">🗑 Clear Inbox</button>
+    </section>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

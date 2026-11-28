@@ -1,0 +1,12 @@
+{
+  "name": "pager-seance",
+  "version": "1.0.0",
+  "description": "Kiroween 2026 — Resurrection of the 1990s Chinese paging station",
+  "type": "module",
+  "scripts": {
+    "test": "node --test 'test/*.test.js'"
+  },
+  "devDependencies": {
+    "fast-check": "^3.22.0"
+  }
+}

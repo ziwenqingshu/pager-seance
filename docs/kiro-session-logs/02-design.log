@@ -1,0 +1,56 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] web_search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] web_search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] Prework
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+design.md is written and validates cleanly. Here's what it contains:
+
+**Architecture** — a pure-core / DOM-at-the-edges split. `src/core/` holds four zero-DOM modules testable in Node; `src/ui/` holds four DOM components; `src/main.js` wires them. A dependency graph and two data-flow paths (encode and share-link) are diagrammed.
+
+**Module interfaces** — full JSDoc signatures for all nine modules, with typedefs for `PagerMessage`, `DictionaryEntry`, `DecodedSegment`, and `DecodeResult`. Key decisions:
+- Encoder uses dictionary-match first, then Unicode code-point-mod-10 fallback — the character constraint `[0-9 *#]` holds by construction.
+- Decoder uses greedy longest-match, so `5201314` correctly splits into `520` + `1314`.
+- Share codec uses base64url (RFC 4648 §5) of UTF-8 JSON, available in all modern browsers and Node ≥ 16.
+
+**8 fast-check correctness properties** with concrete code snippets:
+1. Numeric_Code character constraint (`[0-9 *#]` only)
+2. Pager_Text_Line ≤ 20 chars
+3. Encode→decode round-trip (at least one segment recognised)
+4. Dictionary completeness (every known code is decodable)
+5. Share-link round-trip for all Unicode strings
+6. Hash URL-safety (`/^[A-Za-z0-9\-_.~%]*$/`)
+7. Inbox size invariant (never exceeds 50)
+8. Fade opacity range (always in `[0.2, 1.0]`)
+
+**LCD_Fade** — linear interpolation from 1.0 at 24 h to 0.2 at 168 h (7 days), with an exported `computeFade(ageHours)` function.
+
+**Audio synthesis** — square-wave oscillator at 880 Hz, 10 ms attack / 150 ms sustain / 50 ms release, double-beep matching the `[200, 100, 200]` vibration cadence. `AudioContext` created lazily on first user gesture.
+
+**Error handling** — full coverage for Web Audio unavailable, Vibration API absent, localStorage throws, malformed hash, empty input, invalid decoder characters, and Clipboard API fallback.
+
+You can now generate the implementation task list (`tasks.md`), or review the design document first at `.kiro/specs/pager-station/design.md`.

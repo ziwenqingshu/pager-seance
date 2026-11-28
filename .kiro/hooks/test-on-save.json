@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run tests when core logic or tests change",
+      "description": "Keeps the property-based tests green: any agent edit to src/core or test/ re-runs npm test.",
+      "trigger": "PostFileSave",
+      "matcher": "(src/core/|test/).*\\.js$",
+      "action": { "type": "command", "command": "npm test --silent 2>&1 | tail -15" },
+      "timeout": 120
+    }
+  ]
+}
