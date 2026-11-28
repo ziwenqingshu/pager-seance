@@ -148,21 +148,21 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
 - [x] 8. Checkpoint — all property tests passing
   - Run `npm test` and confirm all 8 property tests pass. Ask the user if any questions arise before proceeding to UI components.
 
-- [ ] 9. Implement Audio_Engine (`src/ui/audio.js`)
+- [x] 9. Implement Audio_Engine (`src/ui/audio.js`)
   - Implement `createAudioEngine()`: create `AudioContext` lazily on the first `beep()` call (wrap construction in try/catch; set `ctx = null` on failure)
   - Implement `_playTone(startTime)`: create an `OscillatorNode` (type `"square"`, frequency 880 Hz) connected to a `GainNode`; apply the design envelope (10 ms attack to 0.4, 150 ms sustain, 50 ms release to 0); stop the oscillator 25 ms after gain reaches 0
   - Implement `beep()`: call `_playTone(ctx.currentTime)` then `_playTone(ctx.currentTime + 0.30)`; guard with `if (!ctx) return`
   - Export `createAudioEngine` with JSDoc
   - _Requirements: 2.3, 2.9_
 
-- [ ] 10. Implement Pager_Display (`src/ui/pager.js`)
+- [x] 10. Implement Pager_Display (`src/ui/pager.js`)
   - Implement `createPagerDisplay({ audio })`: bind to `#pager-code`, `#pager-text`, `#pager-arialive` DOM elements
   - Implement `deliver(msg)`: set text content on `#pager-code` and `#pager-text`; update `#pager-arialive` with `msg.textLine`; add CSS class `pager--active` (remove it after animation ends using `animationend` event or a 1-second `setTimeout`); call `deps.audio.beep()`; call `navigator.vibrate([200, 100, 200])` guarded by `if (navigator.vibrate)`
   - Implement `clear()`: reset text content and remove `pager--active`
   - Export `createPagerDisplay` with JSDoc
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.7, 2.8_
 
-- [ ] 11. Implement Station_UI (`src/ui/station.js`)
+- [x] 11. Implement Station_UI (`src/ui/station.js`)
   - Implement `createStationUI({ encode, onMessage })`: bind to the encode form, input field (`#station-input`), submit button, and error element (`#station-error`)
   - Implement the form submit handler: trim the input; if empty, set `#station-error` text and return without calling `encode`; otherwise call `encode(value)`, wrap the result into a `PagerMessage` with `timestamp = new Date().toISOString()` and `source = "encoded"`, call `onMessage(msg)`, clear the input, and return focus to the input
   - Implement `focus()` and `reset()` methods on the returned object
@@ -170,13 +170,13 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
   - Export `createStationUI` with JSDoc
   - _Requirements: 1.1, 1.6, 1.7, 1.9_
 
-- [ ] 12. Add decode mode UI wiring within Station_UI or a separate decode handler
+- [x] 12. Add decode mode UI wiring within Station_UI or a separate decode handler
   - Add a second form/input area in `index.html` for decode mode (distinct from the encode input, with its own `#decode-input` and `#decode-output` elements)
   - In `src/ui/station.js` (or a lightweight inline handler in `main.js`): on decode form submit, call `decode(numericCode)` from `decoder.js`; on `TypeError` display the error text in `#decode-output`; on success render each segment's `english` (and `chinese` if present) into `#decode-output`; when no segments found display "No known codes found"
   - Ensure the decode input is keyboard-operable (Enter to submit, Tab to reach button)
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.8_
 
-- [ ] 13. Implement `src/main.js` bootstrap and wiring
+- [x] 13. Implement `src/main.js` bootstrap and wiring
   - Implement `init()` following the design bootstrap sequence: `createAudioEngine()` → `createPagerDisplay({ audio })` → `createInboxUI()` → `createStationUI({ encode, onMessage: handleMessage })`
   - Implement `handleMessage(msg)`: call `pagerDisplay.deliver(msg)`, `inboxUI.prepend(msg)`, set `location.hash = '#' + encodeHash(msg)`
   - On `DOMContentLoaded`, check `location.hash`; if non-empty slice off `#`, call `decodeHash`; on success call `handleMessage` with `source = "shared"`; on `null` ignore and show default empty state
@@ -185,10 +185,10 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
   - Export `init` and call it via `document.addEventListener('DOMContentLoaded', init)`
   - _Requirements: 1.1, 4.1, 4.2, 4.7, 5.1, 5.2, 5.3, 5.6, 5.8_
 
-- [ ] 14. Checkpoint — full wiring complete
+- [x] 14. Checkpoint — full wiring complete
   - Open `index.html` in a browser (no server needed) and manually verify: encode a message, see it on the pager display with beep; decode `5201314`; check the inbox persists on reload; share link round-trips. Run `npm test` to confirm all tests still pass. Ask the user if questions arise.
 
-- [ ] 15. Write the CSS LCD theme and haunted effects (`styles/main.css`)
+- [x] 15. Write the CSS LCD theme and haunted effects (`styles/main.css`)
   - Implement the green-on-dark LCD base style: `--lcd-green` foreground on `--lcd-dark` background for the pager element; monospace font (`Press Start 2P` or system monospace fallback with no external network request)
   - Implement the `pager--active` keyframe animation for the green backlight glow (minimum 1-second duration)
   - Implement `--opacity` CSS custom property consumption on `.inbox-entry` (each `<li>` sets `opacity: var(--opacity)`)
@@ -196,7 +196,7 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
   - Implement layout: station form, pager display, decode section, inbox list stacked or side-by-side; responsive enough to be legible on a phone
   - _Requirements: 2.5, 2.6, 4.4, 4.5_
 
-- [ ] 16. Accessibility and polish pass
+- [x] 16. Accessibility and polish pass
   - Verify `index.html` contains an `aria-live="polite"` region (`#pager-arialive`) that `Pager_Display.deliver` writes to
   - Verify `index.html` contains an `aria-live` region for the "Copied!" clipboard feedback
   - Add `aria-label` attributes to icon-only buttons (clear inbox, copy link)
@@ -205,7 +205,7 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
   - Confirm no external network requests at runtime (no CDN fonts, no remote scripts): fonts are either system fallbacks or inlined / locally bundled
   - _Requirements: 1.9, 2.7, 3.8, 4.9, 5.8_
 
-- [ ] 17. Final checkpoint — all tests pass and site is deploy-ready
+- [x] 17. Final checkpoint — all tests pass and site is deploy-ready
   - Run `npm test` and confirm zero failures across all unit and property tests
   - Confirm `index.html` opens from the filesystem without a server (file:// or a local static server)
   - Confirm no console errors in a modern browser

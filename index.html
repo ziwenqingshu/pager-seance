@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Pager Séance — resurrect 1990s Chinese pager culture in your browser. Encode modern messages into numeric slang codes, decode digit strings, and receive pages on a haunted LCD display." />
   <title>Pager Séance 👻📟</title>
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
   <header>
     <h1>📟 Pager Séance</h1>
-    <p>Call the ghost operator. Your message will be paged.</p>
+    <p>Call the ghost operator. Your message will be paged across time.</p>
   </header>
 
   <main>
-    <!-- Station: Encode a message -->
-    <section id="station" aria-label="Call the Station">
-      <h2>Call the Station</h2>
-      <form id="station-form">
-        <label for="station-input">Your message</label>
+    <!-- ── Station: Encode a message ──────────────────────────────── -->
+    <section id="station" aria-labelledby="station-heading">
+      <h2 id="station-heading">Call the Station</h2>
+      <form id="station-form" novalidate>
+        <label for="station-input">Your message (English or Chinese)</label>
         <input
           type="text"
           id="station-input"
@@ -25,28 +26,37 @@
           autocomplete="off"
           placeholder="e.g. I love you forever"
           aria-describedby="station-error"
+          aria-required="true"
         />
-        <button type="submit">Send Page</button>
-        <span id="station-error" role="alert" aria-live="polite"></span>
+        <button type="submit">Send Page ▶</button>
+        <span id="station-error" role="alert" aria-live="polite" aria-atomic="true"></span>
       </form>
     </section>
 
-    <!-- Pager Display -->
-    <section id="pager" aria-label="Pager Display">
-      <div id="pager-screen">
+    <!-- ── Pager Display ──────────────────────────────────────────── -->
+    <section id="pager" aria-labelledby="pager-heading">
+      <h2 id="pager-heading" class="sr-only">Pager Display</h2>
+      <div id="pager-screen" role="region" aria-label="LCD pager screen">
         <div id="pager-code" aria-label="Numeric code"></div>
         <div id="pager-text" aria-label="Message text"></div>
       </div>
+      <!-- aria-live region for screen readers: updated on every new page -->
       <div id="pager-arialive" aria-live="polite" aria-atomic="true" class="sr-only"></div>
-      <button id="copy-link" aria-label="Copy share link">📋 Copy Link</button>
-      <span id="copy-live" aria-live="polite" aria-atomic="true"></span>
+      <!-- Action row -->
+      <div class="pager-actions">
+        <button id="copy-link" type="button" aria-label="Copy share link to clipboard">
+          📋 Copy Link
+        </button>
+        <!-- aria-live region for clipboard feedback -->
+        <span id="copy-live" aria-live="polite" aria-atomic="true"></span>
+      </div>
     </section>
 
-    <!-- Decode Mode -->
-    <section id="decode-section" aria-label="Decode a Numeric Code">
-      <h2>Decode a Code</h2>
-      <form id="decode-form">
-        <label for="decode-input">Numeric code</label>
+    <!-- ── Decode Mode ────────────────────────────────────────────── -->
+    <section id="decode-section" aria-labelledby="decode-heading">
+      <h2 id="decode-heading">Decode a Code</h2>
+      <form id="decode-form" novalidate>
+        <label for="decode-input">Numeric pager code</label>
         <input
           type="text"
           id="decode-input"
@@ -54,18 +64,35 @@
           autocomplete="off"
           placeholder="e.g. 5201314"
           inputmode="numeric"
+          aria-describedby="decode-output"
         />
-        <button type="submit">Decode</button>
+        <button type="submit">Decode 🔍</button>
       </form>
-      <div id="decode-output" aria-live="polite" aria-atomic="true"></div>
+      <div
+        id="decode-output"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      ></div>
     </section>
 
-    <!-- Haunted Inbox -->
-    <section id="inbox-section" aria-label="Haunted Inbox">
-      <h2>Haunted Inbox</h2>
-      <p id="inbox-notice" hidden></p>
-      <ul id="inbox-list" aria-label="Received pages"></ul>
-      <button id="clear-inbox" aria-label="Clear all inbox messages">🗑 Clear Inbox</button>
+    <!-- ── Haunted Inbox ──────────────────────────────────────────── -->
+    <section id="inbox-section" aria-labelledby="inbox-heading">
+      <h2 id="inbox-heading">Haunted Inbox</h2>
+      <p id="inbox-notice" role="alert" hidden></p>
+      <ul
+        id="inbox-list"
+        aria-label="Received pages, newest first"
+        aria-live="polite"
+        aria-relevant="additions removals"
+      ></ul>
+      <button
+        id="clear-inbox"
+        type="button"
+        aria-label="Clear all inbox messages"
+      >
+        🗑 Clear Inbox
+      </button>
     </section>
   </main>
 
