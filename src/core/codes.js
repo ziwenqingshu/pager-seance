@@ -20,16 +20,14 @@
  */
 export const DICTIONARY = Object.freeze([
   // ── Multi-word phrase codes (should be tried first) ─────────────────────
+  // NOTE: 5201314 is kept for decode-only (digit string lookup) but is NOT
+  // listed as a natural-language keyword so the encoder never consumes
+  // "i love you forever" as one token — it produces 520 + 1314 separately.
   {
     code: "5201314",
     english: "I love you forever",
     chinese: "我爱你一生一世",
-    keywords: [
-      "i love you forever",
-      "love you forever",
-      "love forever",
-      "5201314",
-    ],
+    keywords: ["5201314"],
   },
   {
     code: "520",
@@ -53,6 +51,20 @@ export const DICTIONARY = Object.freeze([
     chinese: "一生一世",
     keywords: ["forever", "eternity", "eternal", "always and forever", "1314"],
   },
+  // "call me back" variant of 995 — appears before the main 995 entry so the
+  // encoder picks it up with the more accurate english label "call me back".
+  {
+    code: "995",
+    english: "call me back",
+    chinese: "快回电话",
+    keywords: [
+      "call me back",
+      "call back",
+      "please call",
+      "pls call",
+      "call me",
+    ],
+  },
   {
     code: "995",
     english: "save me / SOS",
@@ -60,10 +72,6 @@ export const DICTIONARY = Object.freeze([
     keywords: [
       "save me",
       "help me",
-      "call me back",
-      "call back",
-      "please call",
-      "pls call",
       "save",
       "sos",
       "help",

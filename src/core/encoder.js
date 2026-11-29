@@ -2,13 +2,15 @@ import { DICTIONARY } from "./codes.js";
 
 /**
  * Map a string to digits using codePointAt(n) % 10 for each character.
+ * Punctuation is stripped first so "word," falls back cleanly.
  *
  * @param {string} token
  * @returns {string}
  */
 function numericFallback(token) {
+  const stripped = token.replace(/^[^a-zA-Z0-9\u4e00-\u9fff]+|[^a-zA-Z0-9\u4e00-\u9fff]+$/g, "") || token;
   const digits = [];
-  for (const char of token) {
+  for (const char of stripped) {
     digits.push(char.codePointAt(0) % 10);
   }
   return digits.join("");
@@ -45,11 +47,25 @@ function buildPhraseIndex() {
 const PHRASE_INDEX = buildPhraseIndex();
 
 /**
+ * Strip leading and trailing punctuation from a word token so that
+ * "forever," and "forever!" both normalise to "forever".
+ *
+ * Only strips characters that are not alphanumeric; leaves internal
+ * punctuation intact so hyphenated words are preserved.
+ *
+ * @param {string} token
+ * @returns {string}
+ */
+function stripPunct(token) {
+  return token.replace(/^[^a-zA-Z0-9\u4e00-\u9fff]+|[^a-zA-Z0-9\u4e00-\u9fff]+$/g, "");
+}
+
+/**
  * Greedy multi-word phrase matching over a token array.
  *
  * Starting at `startIdx`, tries to match the longest phrase whose words align
- * with consecutive tokens (case-insensitive). Returns the matched entry and
- * the number of tokens consumed, or null if no match.
+ * with consecutive tokens (case-insensitive, punctuation-stripped). Returns
+ * the matched entry and the number of tokens consumed, or null if no match.
  *
  * @param {string[]} tokens
  * @param {number}   startIdx
@@ -61,7 +77,7 @@ function matchPhrase(tokens, startIdx) {
     const phraseTokens = phrase.split(/\s+/);
     if (phraseTokens.length > remaining.length) continue;
     const matches = phraseTokens.every(
-      (pt, i) => pt === remaining[i].toLowerCase()
+      (pt, i) => pt === stripPunct(remaining[i]).toLowerCase()
     );
     if (matches) {
       return { entry, consumed: phraseTokens.length };

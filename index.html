@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
+  <!-- Scanline overlay — decorative, never interactive -->
+  <div class="scanlines" aria-hidden="true"></div>
+
   <header>
     <h1>📟 Pager Séance</h1>
     <p>Call the ghost operator. Your message will be paged across time.</p>
@@ -24,7 +27,7 @@
           id="station-input"
           name="message"
           autocomplete="off"
-          placeholder="e.g. I love you forever"
+          placeholder="e.g. I love you forever, call me back"
           aria-describedby="station-error"
           aria-required="true"
         />
@@ -33,21 +36,65 @@
       </form>
     </section>
 
-    <!-- ── Pager Display ──────────────────────────────────────────── -->
-    <section id="pager" aria-labelledby="pager-heading">
+    <!-- ── Physical Pager Body ────────────────────────────────────── -->
+    <section id="pager-section" aria-labelledby="pager-heading">
       <h2 id="pager-heading" class="sr-only">Pager Display</h2>
-      <div id="pager-screen" role="region" aria-label="LCD pager screen">
-        <div id="pager-code" aria-label="Numeric code"></div>
-        <div id="pager-text" aria-label="Message text"></div>
+
+      <div id="pager" class="pager-body" role="region" aria-label="LCD pager">
+
+        <!-- Horror easter egg: ghost silhouette behind the LCD, aria-hidden -->
+        <div class="pager-ghost-silhouette" aria-hidden="true">👻</div>
+
+        <!-- Brand strip -->
+        <div class="pager-brand" aria-hidden="true">
+          <span class="pager-brand__name">SPIRIT-200</span>
+          <span class="pager-brand__sub">数字寻呼机</span>
+        </div>
+
+        <!-- LCD bezel + screen -->
+        <div class="pager-lcd-bezel">
+          <!-- tiny LED indicator -->
+          <div class="pager-led" id="pager-led" aria-hidden="true"></div>
+
+          <div id="pager-screen" class="pager-screen" role="region" aria-label="LCD pager screen">
+            <!-- Inner LCD reflection (decorative) -->
+            <div class="lcd-reflection" aria-hidden="true"></div>
+            <!-- Horror easter egg: ghost text layer, cycled by CSS/JS -->
+            <div class="lcd-ghost-text" aria-hidden="true" id="lcd-ghost-text"></div>
+
+            <div id="pager-code" class="pager-code" aria-label="Numeric code"></div>
+            <div id="pager-text" class="pager-text" aria-label="Message text"></div>
+            <div class="pager-cursor" aria-hidden="true">▌</div>
+          </div>
+        </div>
+
+        <!-- Side label sticker -->
+        <div class="pager-sticker" aria-hidden="true">★ 灵</div>
+
+        <!-- Face buttons row -->
+        <div class="pager-buttons" aria-hidden="true">
+          <button class="pager-btn pager-btn--round" tabindex="-1" title="Menu">▲</button>
+          <button class="pager-btn pager-btn--round" tabindex="-1" title="Select">●</button>
+          <button class="pager-btn pager-btn--round" tabindex="-1" title="Down">▼</button>
+        </div>
+
+        <!-- Bottom strip with speaker grille -->
+        <div class="pager-bottom" aria-hidden="true">
+          <div class="pager-speaker">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="pager-clip-hint">◀ BELT CLIP</div>
+        </div>
+
+        <!-- aria-live region for screen readers -->
+        <div id="pager-arialive" aria-live="polite" aria-atomic="true" class="sr-only"></div>
       </div>
-      <!-- aria-live region for screen readers: updated on every new page -->
-      <div id="pager-arialive" aria-live="polite" aria-atomic="true" class="sr-only"></div>
-      <!-- Action row -->
+
+      <!-- Action row — outside the physical body -->
       <div class="pager-actions">
         <button id="copy-link" type="button" aria-label="Copy share link to clipboard">
           📋 Copy Link
         </button>
-        <!-- aria-live region for clipboard feedback -->
         <span id="copy-live" aria-live="polite" aria-atomic="true"></span>
       </div>
     </section>
@@ -95,6 +142,9 @@
       </button>
     </section>
   </main>
+
+  <!-- Horror easter egg: faint ghost message that only appears on hover of body -->
+  <div class="ghost-whisper" aria-hidden="true">她还在等你回电话…</div>
 
   <script type="module" src="src/main.js"></script>
 </body>

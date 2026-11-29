@@ -49,14 +49,18 @@ describe("encoder.js — unit tests", () => {
     assert.ok(numericCode.includes("1314"), `Expected "1314" in "${numericCode}"`);
   });
 
-  it('encode("I love you forever") produces 5201314 or 520 1314', () => {
+  it('encode("I love you forever") produces 520 1314 as separate codes', () => {
     const { numericCode } = encode("I love you forever");
-    // Should produce the combined 5201314 code (phrase matches first)
-    // or at minimum both 520 and 1314 are present
-    const noSpaces = numericCode.replace(/\s+/g, "");
+    // "I love you" → 520, "forever" → 1314 as separate tokens
+    const parts = numericCode.split(/\s+/);
     assert.ok(
-      noSpaces === "5201314" || (numericCode.includes("520") && numericCode.includes("1314")),
-      `Expected 5201314 or 520+1314 but got "${numericCode}"`
+      parts.includes("520") && parts.includes("1314"),
+      `Expected "520" and "1314" as separate segments, got "${numericCode}"`
+    );
+    // Must NOT collapse into the single combined code (5201314 is decode-only)
+    assert.ok(
+      !parts.includes("5201314"),
+      `Should not produce combined 5201314 token, got "${numericCode}"`
     );
   });
 
@@ -68,6 +72,38 @@ describe("encoder.js — unit tests", () => {
   it('encode("save me") produces code 995', () => {
     const { numericCode } = encode("save me");
     assert.ok(numericCode.includes("995"), `Expected "995" in "${numericCode}"`);
+  });
+
+  it('encode("I love you forever, call me back") produces 520 1314 995 as separate codes', () => {
+    const { numericCode } = encode("I love you forever, call me back");
+    const parts = numericCode.split(/\s+/);
+    assert.ok(parts.includes("520"), `Expected "520" in "${numericCode}"`);
+    assert.ok(parts.includes("1314"), `Expected "1314" in "${numericCode}"`);
+    assert.ok(parts.includes("995"), `Expected "995" in "${numericCode}"`);
+  });
+
+  it('encode("I love you forever, call me back") — forever is 1314 not part of 5201314', () => {
+    const { numericCode } = encode("I love you forever, call me back");
+    const parts = numericCode.split(/\s+/);
+    // "forever" must appear as its own 1314 token, not as part of 5201314
+    assert.ok(!parts.includes("5201314"), `Should not produce combined 5201314, got "${numericCode}"`);
+    assert.ok(parts.includes("1314"), `"forever" must map to 1314, got "${numericCode}"`);
+  });
+
+  it('encode("I love you forever, call me back") — "call me back" maps to 995 not numeric fallback', () => {
+    const { numericCode } = encode("I love you forever, call me back");
+    // 995 must appear as a whole segment
+    const parts = numericCode.split(/\s+/);
+    assert.ok(
+      parts.some((p) => p === "995"),
+      `"call me back" must be whole segment "995", got "${numericCode}"`
+    );
+  });
+
+  it('comma after a word does not break phrase matching ("forever," still maps to 1314)', () => {
+    const { numericCode } = encode("I love you forever, please call");
+    assert.ok(numericCode.includes("1314"), `"forever," should still map to 1314, got "${numericCode}"`);
+    assert.ok(numericCode.includes("995"), `"please call" should still map to 995, got "${numericCode}"`);
   });
 
   it('encode("miss you") produces code 1573', () => {
@@ -87,12 +123,9 @@ describe("encoder.js — unit tests", () => {
     assert.equal(textLine, textLine.toUpperCase(), `textLine should be uppercase: "${textLine}"`);
   });
 
-  it('encode("call me back").textLine reads like an operator message', () => {
+  it('encode("call me back").textLine reads "CALL ME BACK"', () => {
     const { textLine } = encode("call me back");
-    // Should produce something like "SAVE ME / SOS" or similar operator text
-    assert.equal(textLine, textLine.toUpperCase());
-    assert.ok(textLine.length > 0);
-    assert.ok(textLine.length <= 20);
+    assert.equal(textLine, "CALL ME BACK", `Expected "CALL ME BACK" but got "${textLine}"`);
   });
 
   it("textLine is never broken by stopword splitting (I love you → one operator line)", () => {
@@ -141,13 +174,19 @@ describe("encoder.js — Property 3: textLine is always uppercase", () => {
 });
 
 describe("encoder.js — Property 4: Dictionary code lookup completeness", () => {
-  it("For every DICTIONARY entry with keywords, encode(keywords[0]) includes entry.code", () => {
+  it("For every DICTIONARY entry with natural-language keywords, encode(keywords[0]) includes entry.code", () => {
     // Entries with empty keywords[] are pure numeric codes (e.g. digit placeholders)
     // that are not reachable from natural language input — skip them.
-    const encodableEntries = DICTIONARY.filter((e) => e.keywords.length > 0);
+    // Also skip entries whose only keywords are pure digit strings (decode-only entries
+    // like 5201314 which exists only for numeric lookup, not phrase encoding).
+    const encodableEntries = DICTIONARY.filter(
+      (e) => e.keywords.length > 0 && e.keywords.some((kw) => !/^[0-9]+$/.test(kw))
+    );
     fc.assert(
       fc.property(fc.constantFrom(...encodableEntries), (entry) => {
-        const { numericCode } = encode(entry.keywords[0]);
+        // Use the first natural-language keyword (not a pure digit string)
+        const kw = entry.keywords.find((k) => !/^[0-9]+$/.test(k));
+        const { numericCode } = encode(kw);
         return numericCode.includes(entry.code);
       }),
       { numRuns: 200 }
