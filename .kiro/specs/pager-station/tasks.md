@@ -211,6 +211,40 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
   - Confirm no console errors in a modern browser
   - Ask the user if any questions arise before closing out.
 
+- [x] 18. Encoder improvements: multi-word phrase matching, operator-style text line, expanded dictionary
+
+  **Goal:** Eliminate stopword-splitting artefacts (e.g. "I love you" being matched as "I … you … I" through individual keyword hits), produce uppercase pager-operator-style text lines, and expand the code dictionary.
+
+  - [x] 18.1 Rewrite `src/core/encoder.js` with greedy multi-word phrase matching
+    - Build a phrase index from all natural-language keywords in the dictionary, sorted by descending word count then descending character length.
+    - Replace the single-token `findEntry` loop with `matchPhrase(tokens, startIdx)`: at each position, try every phrase in order (longest first), consuming as many tokens as the phrase contains when it matches.
+    - This ensures "I love you" is matched as one unit (`520`) rather than split into "I" (`0`) + "love" (`520`) + "you" (`2`).
+    - Apply `numericFallback` only for tokens not consumed by any phrase match.
+    - _Requirements: 1.2, 1.3, 1.4_
+
+  - [x] 18.2 Build operator-style `textLine`
+    - Join matched English meanings, uppercase the result, truncate to 20 characters at a word boundary where possible (hard-cut otherwise).
+    - For fully-fallback input (no dictionary hits), uppercase the raw input and truncate.
+    - _Requirements: 1.3, 1.5_
+
+  - [x] 18.3 Expand `src/core/codes.js` dictionary
+    - Added codes: `5201314` (I love you forever), `584` (I swear), `770` (kiss), `1001314`, `100`, `131`, `0748`, `246`, `687`, `630`, `233`, `404`, `886`.
+    - Multi-word keywords added for existing codes: "call me back", "help me", "pls call", "miss you", "see you later", "i'm crying", "so sad", etc.
+    - Digit codes `3`, `4`, `5`, `7` added back with empty keywords to ensure the encode→decode round-trip property holds for all numeric fallback outputs.
+    - Removed duplicate `code:"1"` entry that was present in the original.
+    - _Requirements: 1.4, 3.2, 3.3_
+
+  - [x] 18.4 Add property and unit tests in `test/encoder.test.js`
+    - **Property 3: textLine is always uppercase** — `fc.string({ minLength: 1 })`, 200 runs.
+    - **Property 5: Multi-word phrase produces single code segment** — regression test for specific phrases: "I love you" → `520`, "save me" → `995`, "call me back" → `995`, "miss you" → `1573`, "see you" → `88`.
+    - Unit tests: `encode("I love you forever")` produces `5201314` or `520 1314`; `encode("call me back")` → `995`; `encode("miss you")` → `1573`; textLine is uppercase; no stopword-splitting artefacts.
+    - Updated Property 4 to skip dictionary entries with empty `keywords[]` (pure digit placeholders not reachable from text input).
+    - _Requirements: 1.2, 1.3, 1.4_
+
+  - [x] 18.5 Fix `test/decoder.test.js` for new combined `5201314` entry
+    - `decode("5201314")` now resolves to the single combined entry "I love you forever" (greedy longest-match). Updated the test assertion from "must produce exactly 2 segments" to "must include love/forever meaning in at least 1 segment".
+    - _Requirements: 3.2, 3.3_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP; all 8 property tests are marked optional because core behaviour is covered by unit tests, but they are strongly recommended
