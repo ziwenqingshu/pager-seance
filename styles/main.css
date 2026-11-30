@@ -108,6 +108,49 @@ body {
   border-radius: var(--radius);
 }
 
+/* ── Skip-to-main link ──────────────────────────────────────────────── */
+#skip-to-main {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--lcd-green);
+  color: var(--lcd-dark);
+  padding: 8px 16px;
+  text-decoration: none;
+  font-weight: bold;
+  z-index: 1001;
+}
+
+#skip-to-main:focus-visible {
+  top: 0;
+  outline-offset: 0;
+}
+
+/* ── Reduced motion preferences ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  /* Disable specific animations and transitions */
+  html {
+    scroll-behavior: auto;
+  }
+
+  .pager-body:hover .pager-ghost-silhouette {
+    opacity: 0.03;
+  }
+
+  body:hover .ghost-whisper {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* ── Layout ─────────────────────────────────────────────────────────── */
 header {
   text-align: center;
