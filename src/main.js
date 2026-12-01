@@ -1,10 +1,12 @@
 import { encode } from "./core/encoder.js";
 import { decode } from "./core/decoder.js";
 import { encodeHash, decodeHash } from "./core/share.js";
+import { DEMO_MESSAGES } from "./core/demo.js";
 import { createAudioEngine } from "./ui/audio.js";
 import { createPagerDisplay } from "./ui/pager.js";
 import { createInboxUI } from "./ui/inbox.js";
 import { createStationUI } from "./ui/station.js";
+import { createDemo } from "./ui/demo.js";
 
 /**
  * Entry point. Called once on DOMContentLoaded.
@@ -15,6 +17,30 @@ export function init() {
   const pagerDisplay = createPagerDisplay({ audio });
   const inboxUI      = createInboxUI();
   const stationUI    = createStationUI({ encode, onMessage: handleMessage });
+
+  // Wire the demo controller
+  const demoBtn = document.getElementById("demo-button");
+  const stationInput = document.getElementById("station-input");
+  const stationForm = document.getElementById("station-form");
+
+  const demo = createDemo({
+    messages: DEMO_MESSAGES,
+    inputSetter: (text) => {
+      if (stationInput) stationInput.value = text;
+    },
+    submitForm: () => {
+      if (stationForm) stationForm.dispatchEvent(new Event("submit"));
+    },
+  });
+
+  if (demoBtn) {
+    demoBtn.addEventListener("click", async (e) => {
+      e.preventDefault();
+      if (!demo.isRunning()) {
+        await demo.run();
+      }
+    });
+  }
 
   /**
    * @param {Object} msg - PagerMessage

@@ -245,6 +245,17 @@ Build the Pager Séance app as a static vanilla-JS ES module site with no bundle
     - `decode("5201314")` now resolves to the single combined entry "I love you forever" (greedy longest-match). Updated the test assertion from "must produce exactly 2 segments" to "must include love/forever meaning in at least 1 segment".
     - _Requirements: 3.2, 3.3_
 
+- [x] 19. Add Demo button for screen recordings
+  - Create `src/core/demo.js`: export `DEMO_MESSAGES` array (3 messages: "I love you forever, call me back", "Meet me at midnight", "Help me") and `validateDemoMessages()` function.
+  - Create `src/ui/demo.js`: export `createDemo({ messages, inputSetter, submitForm })` returning an async controller with `run()` and `isRunning()` methods. `run()` types each message with 3-second pauses.
+  - Add a **👻 Demo** button to the station form in `index.html` (type="button").
+  - Wire the demo in `src/main.js`: import `DEMO_MESSAGES` and `createDemo`, bind the button click to `demo.run()`.
+  - Write unit tests in `test/demo.test.js`: validate structure of `DEMO_MESSAGES`, check `validateDemoMessages()` returns true.
+  - Run `npm test` to verify all 68 tests pass (6 new demo tests).
+  - Update README with a **Demo** section and add both `demo.js` files to the project structure.
+  - Append this task to `tasks.md`.
+  - _Requirements: Product vision for recording-friendly demo_
+
 ## Notes
 
 - Tasks marked with `*` are optional and can be skipped for a faster MVP; all 8 property tests are marked optional because core behaviour is covered by unit tests, but they are strongly recommended

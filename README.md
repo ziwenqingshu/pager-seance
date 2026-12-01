@@ -15,6 +15,7 @@ Pager Séance resurrects the 1990s Chinese paging-station (寻呼台 / BP机) cu
 | **Decode Mode** | Type any digit string (e.g. `5201314`) and get its meaning, including the original Chinese text. |
 | **Haunted Inbox** | Received pages persist in `localStorage`. Old messages fade and flicker like a dying LCD — entries older than 7 days become ghosts. |
 | **Share Link** | The URL hash carries the encoded page as a URL-safe base64 string; share the link and your friend's pager receives the same message. |
+| **Demo** | Click the **👻 Demo** button to auto-type 3 example messages (with 3-second pauses) so you can record a screen capture showing the app end-to-end. |
 
 ---
 
@@ -70,6 +71,18 @@ The suite runs with Node's built-in test runner (`node --test`) — no extra tes
 
 ---
 
+## Demo
+
+Click the **👻 Demo** button on the Call the Station form to watch the app in action. The demo auto-types 3 example messages with 3-second pauses between them:
+
+1. **"I love you forever, call me back"** → encodes to code `520 1314 995` with LCD text "CALL ME BACK"
+2. **"Meet me at midnight"** → encodes to code and LCD display
+3. **"Help me"** → encodes to code `995` (the emergency SOS code from 1990s pager slang)
+
+Perfect for screen recordings and capturing the full experience of the haunted pager revival.
+
+---
+
 ## Project Structure
 
 ```
@@ -82,11 +95,13 @@ src/
     encoder.js        pure encode() function
     decoder.js        pure decode() function with greedy longest-match
     share.js          URL-safe base64 hash codec
+    demo.js           demo sequence data and validation
   ui/
     audio.js          Web Audio API synthesised beeps (lazy AudioContext)
     pager.js          LCD pager DOM component
     station.js        encode-form DOM component
     inbox.js          haunted inbox + computeFade()
+    demo.js           demo auto-type controller
   main.js             bootstrap / wiring / share-link handler
 test/
   *.test.js           unit + property tests (node:test + fast-check)
