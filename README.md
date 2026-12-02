@@ -115,7 +115,7 @@ test/
 
 ## How Kiro Was Used
 
-This project was built entirely inside **Kiro IDE** using its agentic features:
+This project was built entirely inside **Kiro CLI** using its agentic features:
 
 ### Steering rules
 Three workspace-level steering files (`product.md`, `structure.md`, `tech.md`) defined the product vision, file layout, and technology constraints. Every agent session automatically loaded these rules, so every file — from module structure to naming conventions to test tooling — stayed consistent without repeating instructions.
